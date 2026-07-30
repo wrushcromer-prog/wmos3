@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,14 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.manhattan.wmos.customer;
+package org.springframework.samples.petclinic.owner;
 
 import org.springframework.util.StringUtils;
 import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
 
 /**
- * <code>Validator</code> for <code>Shipment</code> forms.
+ * <code>Validator</code> for <code>Pet</code> forms.
  * <p>
  * We're not using Bean Validation annotations here because it is easier to define such
  * validation rule in Java.
@@ -29,36 +29,36 @@ import org.springframework.validation.Validator;
  * @author Ken Krebs
  * @author Juergen Hoeller
  */
-public class ShipmentValidator implements Validator {
+public class PetValidator implements Validator {
 
 	private static final String REQUIRED = "required";
 
 	@Override
 	public void validate(Object obj, Errors errors) {
-		Shipment shipment = (Shipment) obj;
-		String name = shipment.getName();
+		Pet pet = (Pet) obj;
+		String name = pet.getName();
 		// name validation
-		if (!StringUtils.hasText(name)) {
+		if (!StringUtils.hasLength(name)) {
 			errors.rejectValue("name", REQUIRED, REQUIRED);
 		}
 
 		// type validation
-		if (shipment.isNew() && shipment.getType() == null) {
+		if (pet.isNew() && pet.getType() == null) {
 			errors.rejectValue("type", REQUIRED, REQUIRED);
 		}
 
 		// birth date validation
-		if (shipment.getShipDate() == null) {
-			errors.rejectValue("shipDate", REQUIRED, REQUIRED);
+		if (pet.getBirthDate() == null) {
+			errors.rejectValue("birthDate", REQUIRED, REQUIRED);
 		}
 	}
 
 	/**
-	 * This Validator validates *just* Shipment instances
+	 * This Validator validates *just* Pet instances
 	 */
 	@Override
 	public boolean supports(Class<?> clazz) {
-		return Shipment.class.isAssignableFrom(clazz);
+		return Pet.class.isAssignableFrom(clazz);
 	}
 
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.manhattan.wmos.operator;
+package org.springframework.samples.petclinic.vet;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataAccessException;
@@ -25,9 +25,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Collection;
 
 /**
- * Repository class for <code>Operator</code> domain objects All method names are
- * compliant with Spring Data naming conventions so this interface can easily be extended
- * for Spring Data. See:
+ * Repository class for <code>Vet</code> domain objects All method names are compliant
+ * with Spring Data naming conventions so this interface can easily be extended for Spring
+ * Data. See:
  * https://docs.spring.io/spring-data/jpa/docs/current/reference/html/#repositories.query-methods.query-creation
  *
  * @author Ken Krebs
@@ -35,24 +35,24 @@ import java.util.Collection;
  * @author Sam Brannen
  * @author Michael Isvy
  */
-public interface OperatorRepository extends Repository<Operator, Integer> {
+public interface VetRepository extends Repository<Vet, Integer> {
 
 	/**
-	 * Retrieve all <code>Operator</code>s from the data store.
-	 * @return a <code>Collection</code> of <code>Operator</code>s
+	 * Retrieve all <code>Vet</code>s from the data store.
+	 * @return a <code>Collection</code> of <code>Vet</code>s
 	 */
 	@Transactional(readOnly = true)
-	@Cacheable("operators")
-	Collection<Operator> findAll() throws DataAccessException;
+	@Cacheable("vets")
+	Collection<Vet> findAll() throws DataAccessException;
 
 	/**
-	 * Retrieve all <code>Operator</code>s from data store in Pages
+	 * Retrieve all <code>Vet</code>s from data store in Pages
 	 * @param pageable
 	 * @return
 	 * @throws DataAccessException
 	 */
 	@Transactional(readOnly = true)
-	@Cacheable("operators")
-	Page<Operator> findAll(Pageable pageable) throws DataAccessException;
+	@Cacheable("vets")
+	Page<Vet> findAll(Pageable pageable) throws DataAccessException;
 
 }

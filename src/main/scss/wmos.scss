@@ -15,59 +15,59 @@
 
 $icon-font-path:    "../../webjars/bootstrap/fonts/";
 
-$wms-accent:      #f0a500;
-$wms-accent-dark: #c98a06;
-$wms-navy:        #1b2a3a;
-$wms-grey:        #5b6b7b;
-$wms-light-grey:  #f1f1f1;
+$spring-green:      #6db33f;
+$spring-dark-green: #5fa134;
+$spring-brown:      #34302D;
+$spring-grey:       #838789;
+$spring-light-grey: #f1f1f1;
 
-$body-bg:                           $wms-light-grey;
-$text-color:                        $wms-navy;
-$link-color:                        $wms-accent-dark;
-$link-hover-color:                  $wms-accent-dark;
+$body-bg:                           $spring-light-grey;
+$text-color:                        $spring-brown;
+$link-color:                        $spring-dark-green;
+$link-hover-color:                  $spring-dark-green;
 
-$navbar-default-link-color:         $wms-light-grey;
-$navbar-default-link-active-color:  $wms-light-grey;
-$navbar-default-link-hover-color:   $wms-light-grey;
-$navbar-default-link-hover-bg:      $wms-accent;
-$navbar-default-toggle-icon-bar-bg: $wms-light-grey;
+$navbar-default-link-color:         $spring-light-grey;
+$navbar-default-link-active-color:  $spring-light-grey;
+$navbar-default-link-hover-color:   $spring-light-grey;
+$navbar-default-link-hover-bg:      $spring-green;
+$navbar-default-toggle-icon-bar-bg: $spring-light-grey;
 $navbar-default-toggle-hover-bg:    transparent;
-$navbar-default-link-active-bg:     $wms-accent;
+$navbar-default-link-active-bg:     $spring-green;
 
 $border-radius-base:             0;
 $border-radius-large:            0;
 $border-radius-small:            0;
 
-$nav-tabs-active-link-hover-color:        $wms-light-grey;
-$nav-tabs-active-link-hover-bg:           $wms-navy;
-$nav-tabs-active-link-hover-border-color: $wms-navy;
-$nav-tabs-border-color:                   $wms-navy;
+$nav-tabs-active-link-hover-color:        $spring-light-grey;
+$nav-tabs-active-link-hover-bg:           $spring-brown;
+$nav-tabs-active-link-hover-border-color: $spring-brown;
+$nav-tabs-border-color:                   $spring-brown;
 
-$pagination-active-bg:                    $wms-navy;
-$pagination-active-border:                $wms-accent;
-$table-border-color:                      $wms-navy;
+$pagination-active-bg:                    $spring-brown;
+$pagination-active-border:                $spring-green;
+$table-border-color:                      $spring-brown;
 
 .table > thead > tr > th {
-  background-color: lighten($wms-navy, 3%);
-  color: $wms-light-grey;
+  background-color: lighten($spring-brown, 3%);
+  color: $spring-light-grey;
 }
 
 .table-filter {
-  background-color: $wms-navy;
+  background-color: $spring-brown;
   padding: 9px 12px;
 }
 
 .nav > li > a {
-  color: $wms-grey;
+  color: $spring-grey;
 }
 
 .btn-primary {
   margin-top: 12px;
   border-width: 2px;
   transition: border 0.15s;
-  color: $wms-light-grey;
-  background: $wms-navy;
-  border-color: $wms-accent;
+  color: $spring-light-grey;
+  background: $spring-brown;
+  border-color: $spring-green;
   -webkit-transition: border 0.15s;
   -moz-transition: border 0.15s;
   -o-transition: border 0.15s;
@@ -78,8 +78,8 @@ $table-border-color:                      $wms-navy;
   &:active,
   &.active,
   .open .dropdown-toggle {
-    background-color: $wms-navy;
-    border-color: $wms-navy;
+    background-color: $spring-brown;
+    border-color: $spring-brown;
   }
 }
 
@@ -127,8 +127,8 @@ h1 {
 }
 
 .splash {
-  background: $wms-accent;
-  color: $wms-navy;
+  background: $spring-green;
+  color: $spring-brown;
   display: none;
 }
 
@@ -180,16 +180,12 @@ table td.action-column {
 }
 
 .container-details-table th {
-  background-color: lighten($wms-navy, 3%);
-  color: $wms-light-grey;
+  background-color: lighten($spring-brown, 3%);
+  color: $spring-light-grey;
 }
 
 .status-help-content-table td {
-  color: $wms-navy;
-}
-
-.logo {
-  width: 200px;
+  color: $spring-brown;
 }
 
 .myspinner {
@@ -206,7 +202,7 @@ table td.action-column {
 }
 
 hr {
-  border-top: 1px dotted $wms-navy;
+  border-top: 1px dotted $spring-brown;
 }
 
 @import "typography.scss";

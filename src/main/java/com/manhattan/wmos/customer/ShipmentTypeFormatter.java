@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,20 +13,20 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.manhattan.wmos.customer;
+package org.springframework.samples.petclinic.owner;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.Formatter;
 import org.springframework.stereotype.Component;
 
 import java.text.ParseException;
 import java.util.Collection;
 import java.util.Locale;
-import java.util.Objects;
 
 /**
- * Instructs Spring MVC on how to parse and print elements of type 'ShipmentType'.
- * Starting from Spring 3.0, Formatters have come as an improvement in comparison to
- * legacy PropertyEditors. See the following links for more details: - The Spring ref doc:
+ * Instructs Spring MVC on how to parse and print elements of type 'PetType'. Starting
+ * from Spring 3.0, Formatters have come as an improvement in comparison to legacy
+ * PropertyEditors. See the following links for more details: - The Spring ref doc:
  * https://docs.spring.io/spring-framework/docs/current/spring-framework-reference/core.html#format
  *
  * @author Mark Fisher
@@ -34,25 +34,25 @@ import java.util.Objects;
  * @author Michael Isvy
  */
 @Component
-public class ShipmentTypeFormatter implements Formatter<ShipmentType> {
+public class PetTypeFormatter implements Formatter<PetType> {
 
-	private final ShipmentTypeRepository types;
+	private final OwnerRepository owners;
 
-	public ShipmentTypeFormatter(ShipmentTypeRepository types) {
-		this.types = types;
+	@Autowired
+	public PetTypeFormatter(OwnerRepository owners) {
+		this.owners = owners;
 	}
 
 	@Override
-	public String print(ShipmentType shipmentType, Locale locale) {
-		String name = shipmentType.getName();
-		return name != null ? name : "<null>";
+	public String print(PetType petType, Locale locale) {
+		return petType.getName();
 	}
 
 	@Override
-	public ShipmentType parse(String text, Locale locale) throws ParseException {
-		Collection<ShipmentType> findShipmentTypes = this.types.findShipmentTypes();
-		for (ShipmentType type : findShipmentTypes) {
-			if (Objects.equals(type.getName(), text)) {
+	public PetType parse(String text, Locale locale) throws ParseException {
+		Collection<PetType> findPetTypes = this.owners.findPetTypes();
+		for (PetType type : findPetTypes) {
+			if (type.getName().equals(text)) {
 				return type;
 			}
 		}

@@ -1,31 +1,31 @@
-CREATE TABLE IF NOT EXISTS operators (
+CREATE TABLE IF NOT EXISTS vets (
   id INT(4) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   first_name VARCHAR(30),
   last_name VARCHAR(30),
   INDEX(last_name)
 ) engine=InnoDB;
 
-CREATE TABLE IF NOT EXISTS skills (
+CREATE TABLE IF NOT EXISTS specialties (
   id INT(4) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(80),
   INDEX(name)
 ) engine=InnoDB;
 
-CREATE TABLE IF NOT EXISTS operator_skills (
-  operator_id INT(4) UNSIGNED NOT NULL,
-  skill_id INT(4) UNSIGNED NOT NULL,
-  FOREIGN KEY (operator_id) REFERENCES operators(id),
-  FOREIGN KEY (skill_id) REFERENCES skills(id),
-  UNIQUE (operator_id,skill_id)
+CREATE TABLE IF NOT EXISTS vet_specialties (
+  vet_id INT(4) UNSIGNED NOT NULL,
+  specialty_id INT(4) UNSIGNED NOT NULL,
+  FOREIGN KEY (vet_id) REFERENCES vets(id),
+  FOREIGN KEY (specialty_id) REFERENCES specialties(id),
+  UNIQUE (vet_id,specialty_id)
 ) engine=InnoDB;
 
-CREATE TABLE IF NOT EXISTS shipment_types (
+CREATE TABLE IF NOT EXISTS types (
   id INT(4) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(80),
   INDEX(name)
 ) engine=InnoDB;
 
-CREATE TABLE IF NOT EXISTS customers (
+CREATE TABLE IF NOT EXISTS owners (
   id INT(4) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   first_name VARCHAR(30),
   last_name VARCHAR(30),
@@ -35,22 +35,21 @@ CREATE TABLE IF NOT EXISTS customers (
   INDEX(last_name)
 ) engine=InnoDB;
 
-CREATE TABLE IF NOT EXISTS shipments (
+CREATE TABLE IF NOT EXISTS pets (
   id INT(4) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(30),
-  ship_date DATE,
+  birth_date DATE,
   type_id INT(4) UNSIGNED NOT NULL,
-  customer_id INT(4) UNSIGNED,
+  owner_id INT(4) UNSIGNED,
   INDEX(name),
-  FOREIGN KEY (customer_id) REFERENCES customers(id),
-  FOREIGN KEY (type_id) REFERENCES shipment_types(id),
-  UNIQUE (customer_id, name)
+  FOREIGN KEY (owner_id) REFERENCES owners(id),
+  FOREIGN KEY (type_id) REFERENCES types(id)
 ) engine=InnoDB;
 
-CREATE TABLE IF NOT EXISTS tasks (
+CREATE TABLE IF NOT EXISTS visits (
   id INT(4) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  shipment_id INT(4) UNSIGNED,
-  task_date DATE,
+  pet_id INT(4) UNSIGNED,
+  visit_date DATE,
   description VARCHAR(255),
-  FOREIGN KEY (shipment_id) REFERENCES shipments(id)
+  FOREIGN KEY (pet_id) REFERENCES pets(id)
 ) engine=InnoDB;

@@ -1,6 +1,6 @@
 .navbar {
-  border-top: 4px solid #f0a500;
-  background-color: #1b2a3a;
+  border-top: 4px solid #6db33f;
+  background-color: #34302d;
   margin-bottom: 0px;
   border-bottom: 0;
   border-left: 0;
@@ -8,7 +8,7 @@
 }
 
 .navbar a.navbar-brand {
-  background: url("../images/wmos-logo-light.svg") 0 center no-repeat;
+  background: url("../images/spring-logo-dataflow.png") -1px -1px no-repeat;
   margin: 12px 0 6px;
   width: 229px;
   height: 46px;
@@ -21,6 +21,7 @@
   display: block;
   width: 229px;
   height: 46px;
+  background: url("../images/spring-logo-dataflow.png") -1px -48px no-repeat;
   opacity: 0;
   -moz-transition: opacity 0.12s ease-in-out;
   -webkit-transition: opacity 0.12s ease-in-out;
@@ -54,8 +55,8 @@
   margin-bottom: 0;
 }
 .navbar li:hover > a {
-  color: #1b2a3a;
-  background-color: #f0a500;
+  color: #eeeeee;
+  background-color: #6db33f;
 }
 
 .navbar-toggle {

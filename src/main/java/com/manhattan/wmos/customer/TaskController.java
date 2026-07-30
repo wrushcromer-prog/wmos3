@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,11 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.manhattan.wmos.customer;
+package org.springframework.samples.petclinic.owner;
 
-import java.time.LocalDate;
 import java.util.Map;
-import java.util.Optional;
+
+import javax.validation.Valid;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -28,87 +28,67 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
-import jakarta.validation.Valid;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
 /**
  * @author Juergen Hoeller
  * @author Ken Krebs
  * @author Arjen Poutsma
  * @author Michael Isvy
  * @author Dave Syer
- * @author Wick Dynex
  */
 @Controller
-class TaskController {
+class VisitController {
 
-	private final CustomerRepository customers;
+	private final OwnerRepository owners;
 
-	public TaskController(CustomerRepository customers) {
-		this.customers = customers;
+	public VisitController(OwnerRepository owners) {
+		this.owners = owners;
 	}
 
 	@InitBinder
 	public void setAllowedFields(WebDataBinder dataBinder) {
-		dataBinder.setDisallowedFields("id", "*.id");
+		dataBinder.setDisallowedFields("id");
 	}
 
 	/**
 	 * Called before each and every @RequestMapping annotated method. 2 goals: - Make sure
 	 * we always have fresh data - Since we do not use the session scope, make sure that
-	 * Shipment object always has an id (Even though id is not part of the form fields)
-	 * @param shipmentId
-	 * @return Shipment
+	 * Pet object always has an id (Even though id is not part of the form fields)
+	 * @param petId
+	 * @return Pet
 	 */
-	@ModelAttribute("task")
-	public Task loadShipmentWithTask(@PathVariable("customerId") int customerId,
-			@PathVariable("shipmentId") int shipmentId, Map<String, Object> model) {
-		Optional<Customer> optionalCustomer = customers.findById(customerId);
-		Customer customer = optionalCustomer.orElseThrow(() -> new IllegalArgumentException(
-				"Customer not found with id: " + customerId + ". Please ensure the ID is correct "));
+	@ModelAttribute("visit")
+	public Visit loadPetWithVisit(@PathVariable("ownerId") int ownerId, @PathVariable("petId") int petId,
+			Map<String, Object> model) {
+		Owner owner = this.owners.findById(ownerId);
 
-		Shipment shipment = customer.getShipment(shipmentId);
-		if (shipment == null) {
-			throw new IllegalArgumentException(
-					"Shipment with id " + shipmentId + " not found for customer with id " + customerId + ".");
-		}
-		model.put("shipment", shipment);
-		model.put("customer", customer);
+		Pet pet = owner.getPet(petId);
+		model.put("pet", pet);
+		model.put("owner", owner);
 
-		Task task = new Task();
-		shipment.addTask(task);
-		return task;
+		Visit visit = new Visit();
+		pet.addVisit(visit);
+		return visit;
 	}
 
-	@ModelAttribute("minTaskDate")
-	public LocalDate minTaskDate() {
-		return LocalDate.now().plusDays(1);
-	}
-
-	// Spring MVC calls method loadShipmentWithTask(...) before initNewTaskForm is
+	// Spring MVC calls method loadPetWithVisit(...) before initNewVisitForm is
 	// called
-	@GetMapping("/customers/{customerId}/shipments/{shipmentId}/tasks/new")
-	public String initNewTaskForm() {
-		return "shipments/createOrUpdateTaskForm";
+	@GetMapping("/owners/{ownerId}/pets/{petId}/visits/new")
+	public String initNewVisitForm() {
+		return "pets/createOrUpdateVisitForm";
 	}
 
-	// Spring MVC calls method loadShipmentWithTask(...) before processNewTaskForm is
+	// Spring MVC calls method loadPetWithVisit(...) before processNewVisitForm is
 	// called
-	@PostMapping("/customers/{customerId}/shipments/{shipmentId}/tasks/new")
-	public String processNewTaskForm(@ModelAttribute Customer customer, @PathVariable int shipmentId, @Valid Task task,
-			BindingResult result, RedirectAttributes redirectAttributes) {
-		if (task.getDate() != null && !task.getDate().isAfter(LocalDate.now())) {
-			result.rejectValue("date", "typeMismatch.taskDate");
-		}
-
+	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
+	public String processNewVisitForm(@ModelAttribute Owner owner, @PathVariable int petId, @Valid Visit visit,
+			BindingResult result) {
 		if (result.hasErrors()) {
-			return "shipments/createOrUpdateTaskForm";
+			return "pets/createOrUpdateVisitForm";
 		}
 
-		customer.addTask(shipmentId, task);
-		this.customers.save(customer);
-		redirectAttributes.addFlashAttribute("message", "Your task has been booked");
-		return "redirect:/customers/{customerId}";
+		owner.addVisit(petId, visit);
+		this.owners.save(owner);
+		return "redirect:/owners/{ownerId}";
 	}
 
 }

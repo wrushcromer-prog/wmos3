@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.manhattan.wmos.customer;
+package org.springframework.samples.petclinic.owner;
 
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -25,90 +25,57 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.DisabledInNativeImage;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.test.context.aot.DisabledInAotMode;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDate;
-import java.util.Optional;
-
 /**
- * Test class for {@link TaskController}
+ * Test class for {@link VisitController}
  *
  * @author Colin But
- * @author Wick Dynex
  */
-@WebMvcTest(TaskController.class)
-@DisabledInNativeImage
-@DisabledInAotMode
-class TaskControllerTests {
+@WebMvcTest(VisitController.class)
+class VisitControllerTests {
 
-	private static final int TEST_CUSTOMER_ID = 1;
+	private static final int TEST_OWNER_ID = 1;
 
-	private static final int TEST_SHIPMENT_ID = 1;
+	private static final int TEST_PET_ID = 1;
 
 	@Autowired
 	private MockMvc mockMvc;
 
-	@MockitoBean
-	private CustomerRepository customers;
+	@MockBean
+	private OwnerRepository owners;
 
 	@BeforeEach
 	void init() {
-		Customer customer = new Customer();
-		Shipment shipment = new Shipment();
-		customer.addShipment(shipment);
-		shipment.setId(TEST_SHIPMENT_ID);
-		given(this.customers.findById(TEST_CUSTOMER_ID)).willReturn(Optional.of(customer));
+		Owner owner = new Owner();
+		Pet pet = new Pet();
+		owner.addPet(pet);
+		pet.setId(TEST_PET_ID);
+		given(this.owners.findById(TEST_OWNER_ID)).willReturn(owner);
 	}
 
 	@Test
-	void initNewTaskForm() throws Exception {
-		mockMvc
-			.perform(
-					get("/customers/{customerId}/shipments/{shipmentId}/tasks/new", TEST_CUSTOMER_ID, TEST_SHIPMENT_ID))
-			.andExpect(status().isOk())
-			.andExpect(view().name("shipments/createOrUpdateTaskForm"));
+	void testInitNewVisitForm() throws Exception {
+		mockMvc.perform(get("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID))
+				.andExpect(status().isOk()).andExpect(view().name("pets/createOrUpdateVisitForm"));
 	}
 
 	@Test
-	void processNewTaskFormSuccess() throws Exception {
-		mockMvc
-			.perform(
-					post("/customers/{customerId}/shipments/{shipmentId}/tasks/new", TEST_CUSTOMER_ID, TEST_SHIPMENT_ID)
-						.param("name", "George")
-						.param("date", LocalDate.now().plusDays(1).toString())
-						.param("description", "Task Description"))
-			.andExpect(status().is3xxRedirection())
-			.andExpect(view().name("redirect:/customers/{customerId}"));
+	void testProcessNewVisitFormSuccess() throws Exception {
+		mockMvc.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID)
+				.param("name", "George").param("description", "Visit Description"))
+				.andExpect(status().is3xxRedirection()).andExpect(view().name("redirect:/owners/{ownerId}"));
 	}
 
 	@Test
-	void processNewTaskFormHasErrors() throws Exception {
-		mockMvc
-			.perform(
-					post("/customers/{customerId}/shipments/{shipmentId}/tasks/new", TEST_CUSTOMER_ID, TEST_SHIPMENT_ID)
-						.param("name", "George"))
-			.andExpect(model().attributeHasErrors("task"))
-			.andExpect(status().isOk())
-			.andExpect(view().name("shipments/createOrUpdateTaskForm"));
-	}
-
-	@Test
-	void processNewTaskFormHasErrorsWhenTaskDateIsNotInFuture() throws Exception {
-		mockMvc
-			.perform(
-					post("/customers/{customerId}/shipments/{shipmentId}/tasks/new", TEST_CUSTOMER_ID, TEST_SHIPMENT_ID)
-						.param("name", "George")
-						.param("date", LocalDate.now().toString())
-						.param("description", "Task Description"))
-			.andExpect(model().attributeHasFieldErrors("task", "date"))
-			.andExpect(model().attributeHasFieldErrorCode("task", "date", "typeMismatch.taskDate"))
-			.andExpect(status().isOk())
-			.andExpect(view().name("shipments/createOrUpdateTaskForm"));
+	void testProcessNewVisitFormHasErrors() throws Exception {
+		mockMvc.perform(
+				post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID).param("name", "George"))
+				.andExpect(model().attributeHasErrors("visit")).andExpect(status().isOk())
+				.andExpect(view().name("pets/createOrUpdateVisitForm"));
 	}
 
 }

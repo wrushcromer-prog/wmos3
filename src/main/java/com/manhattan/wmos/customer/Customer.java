@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,58 +13,56 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.manhattan.wmos.customer;
+package org.springframework.samples.petclinic.owner;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
+
+import javax.persistence.CascadeType;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.JoinColumn;
+import javax.persistence.OneToMany;
+import javax.persistence.OrderBy;
+import javax.persistence.Table;
+import javax.validation.constraints.Digits;
+import javax.validation.constraints.NotEmpty;
 
 import org.springframework.core.style.ToStringCreator;
-import com.manhattan.wmos.model.Person;
+import org.springframework.samples.petclinic.model.Person;
 import org.springframework.util.Assert;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.OrderBy;
-import jakarta.persistence.Table;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.NotBlank;
-
 /**
- * Simple JavaBean domain object representing an customer.
+ * Simple JavaBean domain object representing an owner.
  *
  * @author Ken Krebs
  * @author Juergen Hoeller
  * @author Sam Brannen
  * @author Michael Isvy
  * @author Oliver Drotbohm
- * @author Wick Dynex
  */
 @Entity
-@Table(name = "customers")
-public class Customer extends Person {
+@Table(name = "owners")
+public class Owner extends Person {
 
-	@Column
-	@NotBlank
+	@Column(name = "address")
+	@NotEmpty
 	private String address;
 
-	@Column
-	@NotBlank
+	@Column(name = "city")
+	@NotEmpty
 	private String city;
 
-	@Column
-	@NotBlank
-	@Pattern(regexp = "\\d{10}", message = "{telephone.invalid}")
+	@Column(name = "telephone")
+	@NotEmpty
+	@Digits(fraction = 0, integer = 10)
 	private String telephone;
 
 	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-	@JoinColumn(name = "customer_id")
+	@JoinColumn(name = "owner_id")
 	@OrderBy("name")
-	private final List<Shipment> shipments = new ArrayList<>();
+	private List<Pet> pets = new ArrayList<>();
 
 	public String getAddress() {
 		return this.address;
@@ -90,38 +88,36 @@ public class Customer extends Person {
 		this.telephone = telephone;
 	}
 
-	public List<Shipment> getShipments() {
-		return this.shipments;
+	public List<Pet> getPets() {
+		return this.pets;
 	}
 
-	public void addShipment(Shipment shipment) {
-		if (shipment.isNew()) {
-			getShipments().add(shipment);
+	public void addPet(Pet pet) {
+		if (pet.isNew()) {
+			getPets().add(pet);
 		}
 	}
 
 	/**
-	 * Return the Shipment with the given name, or null if none found for this Customer.
+	 * Return the Pet with the given name, or null if none found for this Owner.
 	 * @param name to test
-	 * @return the Shipment with the given name, or null if no such Shipment exists for
-	 * this Customer
+	 * @return a pet if pet name is already in use
 	 */
-	public Shipment getShipment(String name) {
-		return getShipment(name, false);
+	public Pet getPet(String name) {
+		return getPet(name, false);
 	}
 
 	/**
-	 * Return the Shipment with the given id, or null if none found for this Customer.
-	 * @param id to test
-	 * @return the Shipment with the given id, or null if no such Shipment exists for this
-	 * Customer
+	 * Return the Pet with the given id, or null if none found for this Owner.
+	 * @param name to test
+	 * @return a pet if pet id is already in use
 	 */
-	public Shipment getShipment(Integer id) {
-		for (Shipment shipment : getShipments()) {
-			if (!shipment.isNew()) {
-				Integer compId = shipment.getId();
-				if (Objects.equals(compId, id)) {
-					return shipment;
+	public Pet getPet(Integer id) {
+		for (Pet pet : getPets()) {
+			if (!pet.isNew()) {
+				Integer compId = pet.getId();
+				if (compId.equals(id)) {
+					return pet;
 				}
 			}
 		}
@@ -129,18 +125,18 @@ public class Customer extends Person {
 	}
 
 	/**
-	 * Return the Shipment with the given name, or null if none found for this Customer.
+	 * Return the Pet with the given name, or null if none found for this Owner.
 	 * @param name to test
-	 * @param ignoreNew whether to ignore new shipments (shipments that are not saved yet)
-	 * @return the Shipment with the given name, or null if no such Shipment exists for
-	 * this Customer
+	 * @return a pet if pet name is already in use
 	 */
-	public Shipment getShipment(String name, boolean ignoreNew) {
-		for (Shipment shipment : getShipments()) {
-			String compName = shipment.getName();
-			if (compName != null && compName.equalsIgnoreCase(name)) {
-				if (!ignoreNew || !shipment.isNew()) {
-					return shipment;
+	public Pet getPet(String name, boolean ignoreNew) {
+		name = name.toLowerCase();
+		for (Pet pet : getPets()) {
+			if (!ignoreNew || !pet.isNew()) {
+				String compName = pet.getName();
+				compName = compName == null ? "" : compName.toLowerCase();
+				if (compName.equals(name)) {
+					return pet;
 				}
 			}
 		}
@@ -149,32 +145,29 @@ public class Customer extends Person {
 
 	@Override
 	public String toString() {
-		return new ToStringCreator(this).append("id", this.getId())
-			.append("new", this.isNew())
-			.append("lastName", this.getLastName())
-			.append("firstName", this.getFirstName())
-			.append("address", this.address)
-			.append("city", this.city)
-			.append("telephone", this.telephone)
-			.toString();
+		return new ToStringCreator(this).append("id", this.getId()).append("new", this.isNew())
+				.append("lastName", this.getLastName()).append("firstName", this.getFirstName())
+				.append("address", this.address).append("city", this.city).append("telephone", this.telephone)
+				.toString();
 	}
 
 	/**
-	 * Adds the given {@link Task} to the {@link Shipment} with the given identifier.
-	 * @param shipmentId the identifier of the {@link Shipment}, must not be
-	 * {@literal null}.
-	 * @param task the task to add, must not be {@literal null}.
+	 * Adds the given {@link Visit} to the {@link Pet} with the given identifier.
+	 * @param petId the identifier of the {@link Pet}, must not be {@literal null}.
+	 * @param visit the visit to add, must not be {@literal null}.
 	 */
-	public void addTask(Integer shipmentId, Task task) {
+	public Owner addVisit(Integer petId, Visit visit) {
 
-		Assert.notNull(shipmentId, "Shipment identifier must not be null!");
-		Assert.notNull(task, "Task must not be null!");
+		Assert.notNull(petId, "Pet identifier must not be null!");
+		Assert.notNull(visit, "Visit must not be null!");
 
-		Shipment shipment = getShipment(shipmentId);
+		Pet pet = getPet(petId);
 
-		Assert.notNull(shipment, "Invalid Shipment identifier!");
+		Assert.notNull(pet, "Invalid Pet identifier!");
 
-		shipment.addTask(task);
+		pet.addVisit(visit);
+
+		return this;
 	}
 
 }

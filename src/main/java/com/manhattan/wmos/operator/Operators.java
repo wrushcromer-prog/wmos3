@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,31 +13,30 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.manhattan.wmos.operator;
+package org.springframework.samples.petclinic.vet;
 
+import javax.xml.bind.annotation.XmlElement;
+import javax.xml.bind.annotation.XmlRootElement;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.xml.bind.annotation.XmlElement;
-import jakarta.xml.bind.annotation.XmlRootElement;
-
 /**
- * Simple domain object representing a list of warehouse operators. Mostly here to be used
- * for the 'operators' {@link org.springframework.web.servlet.view.xml.MarshallingView}.
+ * Simple domain object representing a list of veterinarians. Mostly here to be used for
+ * the 'vets' {@link org.springframework.web.servlet.view.xml.MarshallingView}.
  *
  * @author Arjen Poutsma
  */
 @XmlRootElement
-public class Operators {
+public class Vets {
 
-	private List<Operator> operators;
+	private List<Vet> vets;
 
 	@XmlElement
-	public List<Operator> getOperatorList() {
-		if (operators == null) {
-			operators = new ArrayList<>();
+	public List<Vet> getVetList() {
+		if (vets == null) {
+			vets = new ArrayList<>();
 		}
-		return operators;
+		return vets;
 	}
 
 }

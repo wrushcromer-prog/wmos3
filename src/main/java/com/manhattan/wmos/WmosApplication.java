@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,23 +14,22 @@
  * limitations under the License.
  */
 
-package com.manhattan.wmos;
+package org.springframework.samples.petclinic;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.ImportRuntimeHints;
 
 /**
- * WMOS (Warehouse Management Operating System) Spring Boot Application.
+ * PetClinic Spring Boot Application.
  *
  * @author Dave Syer
+ *
  */
 @SpringBootApplication
-@ImportRuntimeHints(WmosRuntimeHints.class)
-public class WmosApplication {
+public class PetClinicApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(WmosApplication.class, args);
+		SpringApplication.run(PetClinicApplication.class, args);
 	}
 
 }

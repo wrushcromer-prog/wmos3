@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,40 +13,40 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.manhattan.wmos.customer;
+package org.springframework.samples.petclinic.owner;
 
 import java.time.LocalDate;
 
-import org.springframework.format.annotation.DateTimeFormat;
-import com.manhattan.wmos.model.BaseEntity;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Table;
+import javax.validation.constraints.NotEmpty;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotBlank;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.samples.petclinic.model.BaseEntity;
 
 /**
- * Simple JavaBean domain object representing a task.
+ * Simple JavaBean domain object representing a visit.
  *
  * @author Ken Krebs
  * @author Dave Syer
  */
 @Entity
-@Table(name = "tasks")
-public class Task extends BaseEntity {
+@Table(name = "visits")
+public class Visit extends BaseEntity {
 
-	@Column(name = "task_date")
+	@Column(name = "visit_date")
 	@DateTimeFormat(pattern = "yyyy-MM-dd")
 	private LocalDate date;
 
-	@NotBlank
+	@NotEmpty
 	private String description;
 
 	/**
-	 * Creates a new instance of Task for tomorrow
+	 * Creates a new instance of Visit for the current date
 	 */
-	public Task() {
-		this.date = LocalDate.now().plusDays(1);
+	public Visit() {
+		this.date = LocalDate.now();
 	}
 
 	public LocalDate getDate() {

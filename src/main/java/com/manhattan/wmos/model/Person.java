@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,12 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.manhattan.wmos.model;
+package org.springframework.samples.petclinic.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.MappedSuperclass;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import javax.persistence.Column;
+import javax.persistence.MappedSuperclass;
+import javax.validation.constraints.NotEmpty;
 
 /**
  * Simple JavaBean domain object representing an person.
@@ -28,14 +27,12 @@ import jakarta.validation.constraints.Size;
 @MappedSuperclass
 public class Person extends BaseEntity {
 
-	@Column(length = 30)
-	@Size(max = 30)
-	@NotBlank
+	@Column(name = "first_name")
+	@NotEmpty
 	private String firstName;
 
-	@Column(length = 30)
-	@Size(max = 30)
-	@NotBlank
+	@Column(name = "last_name")
+	@NotEmpty
 	private String lastName;
 
 	public String getFirstName() {

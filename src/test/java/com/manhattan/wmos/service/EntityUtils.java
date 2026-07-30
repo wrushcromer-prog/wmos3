@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 
-package com.manhattan.wmos.service;
+package org.springframework.samples.petclinic.service;
 
 import org.springframework.orm.ObjectRetrievalFailureException;
-import com.manhattan.wmos.model.BaseEntity;
+import org.springframework.samples.petclinic.model.BaseEntity;
 
 import java.util.Collection;
 
@@ -27,7 +27,7 @@ import java.util.Collection;
  *
  * @author Juergen Hoeller
  * @author Sam Brannen
- * @see com.manhattan.wmos.model.BaseEntity
+ * @see org.springframework.samples.petclinic.model.BaseEntity
  * @since 29.10.2003
  */
 public abstract class EntityUtils {
@@ -43,7 +43,7 @@ public abstract class EntityUtils {
 	public static <T extends BaseEntity> T getById(Collection<T> entities, Class<T> entityClass, int entityId)
 			throws ObjectRetrievalFailureException {
 		for (T entity : entities) {
-			if (entity.getId() != null && entity.getId() == entityId && entityClass.isInstance(entity)) {
+			if (entity.getId() == entityId && entityClass.isInstance(entity)) {
 				return entity;
 			}
 		}

@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,27 +13,28 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.manhattan.wmos.operator;
+package org.springframework.samples.petclinic.vet;
 
-import java.util.Comparator;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
-import com.manhattan.wmos.model.NamedEntity;
-import com.manhattan.wmos.model.Person;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
+import javax.persistence.ManyToMany;
+import javax.persistence.Table;
+import javax.xml.bind.annotation.XmlElement;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.Table;
-import jakarta.xml.bind.annotation.XmlElement;
+import org.springframework.beans.support.MutableSortDefinition;
+import org.springframework.beans.support.PropertyComparator;
+import org.springframework.samples.petclinic.model.Person;
 
 /**
- * Simple JavaBean domain object representing a warehouse operator.
+ * Simple JavaBean domain object representing a veterinarian.
  *
  * @author Ken Krebs
  * @author Juergen Hoeller
@@ -41,34 +42,38 @@ import jakarta.xml.bind.annotation.XmlElement;
  * @author Arjen Poutsma
  */
 @Entity
-@Table(name = "operators")
-public class Operator extends Person {
+@Table(name = "vets")
+public class Vet extends Person {
 
 	@ManyToMany(fetch = FetchType.EAGER)
-	@JoinTable(name = "operator_skills", joinColumns = @JoinColumn(name = "operator_id"),
-			inverseJoinColumns = @JoinColumn(name = "skill_id"))
-	private Set<Skill> skills;
+	@JoinTable(name = "vet_specialties", joinColumns = @JoinColumn(name = "vet_id"),
+			inverseJoinColumns = @JoinColumn(name = "specialty_id"))
+	private Set<Specialty> specialties;
 
-	protected Set<Skill> getSkillsInternal() {
-		if (this.skills == null) {
-			this.skills = new HashSet<>();
+	protected Set<Specialty> getSpecialtiesInternal() {
+		if (this.specialties == null) {
+			this.specialties = new HashSet<>();
 		}
-		return this.skills;
+		return this.specialties;
+	}
+
+	protected void setSpecialtiesInternal(Set<Specialty> specialties) {
+		this.specialties = specialties;
 	}
 
 	@XmlElement
-	public List<Skill> getSkills() {
-		return getSkillsInternal().stream()
-			.sorted(Comparator.comparing(NamedEntity::getName))
-			.collect(Collectors.toList());
+	public List<Specialty> getSpecialties() {
+		List<Specialty> sortedSpecs = new ArrayList<>(getSpecialtiesInternal());
+		PropertyComparator.sort(sortedSpecs, new MutableSortDefinition("name", true, true));
+		return Collections.unmodifiableList(sortedSpecs);
 	}
 
-	public int getNrOfSkills() {
-		return getSkillsInternal().size();
+	public int getNrOfSpecialties() {
+		return getSpecialtiesInternal().size();
 	}
 
-	public void addSkill(Skill skill) {
-		getSkillsInternal().add(skill);
+	public void addSpecialty(Specialty specialty) {
+		getSpecialtiesInternal().add(specialty);
 	}
 
 }

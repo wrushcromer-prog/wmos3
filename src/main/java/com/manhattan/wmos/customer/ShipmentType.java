@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,21 +13,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.manhattan.wmos.customer;
+package org.springframework.samples.petclinic.owner;
 
-import com.manhattan.wmos.model.NamedEntity;
+import javax.persistence.Entity;
+import javax.persistence.Table;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import org.springframework.samples.petclinic.model.NamedEntity;
 
 /**
- * Type of a {@link Shipment}: outbound, inbound, return, transfer, replenishment or
- * crossdock.
- *
- * @author Juergen Hoeller
+ * @author Juergen Hoeller Can be Cat, Dog, Hamster...
  */
 @Entity
-@Table(name = "shipment_types")
-public class ShipmentType extends NamedEntity {
+@Table(name = "types")
+public class PetType extends NamedEntity {
 
 }

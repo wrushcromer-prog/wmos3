@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,12 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.manhattan.wmos.customer;
+package org.springframework.samples.petclinic.owner;
 
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-
+import java.util.Map;
+import javax.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -34,146 +33,127 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
-import jakarta.validation.Valid;
-
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
 /**
  * @author Juergen Hoeller
  * @author Ken Krebs
  * @author Arjen Poutsma
  * @author Michael Isvy
- * @author Wick Dynex
  */
 @Controller
-class CustomerController {
+class OwnerController {
 
-	private static final String VIEWS_CUSTOMER_CREATE_OR_UPDATE_FORM = "customers/createOrUpdateCustomerForm";
+	private static final String VIEWS_OWNER_CREATE_OR_UPDATE_FORM = "owners/createOrUpdateOwnerForm";
 
-	private final CustomerRepository customers;
+	private final OwnerRepository owners;
 
-	public CustomerController(CustomerRepository customers) {
-		this.customers = customers;
+	public OwnerController(OwnerRepository clinicService) {
+		this.owners = clinicService;
 	}
 
 	@InitBinder
 	public void setAllowedFields(WebDataBinder dataBinder) {
-		dataBinder.setDisallowedFields("id", "*.id");
+		dataBinder.setDisallowedFields("id");
 	}
 
-	@ModelAttribute("customer")
-	public Customer findCustomer(@PathVariable(name = "customerId", required = false) Integer customerId) {
-		return customerId == null ? new Customer()
-				: this.customers.findById(customerId)
-					.orElseThrow(() -> new IllegalArgumentException("Customer not found with id: " + customerId
-							+ ". Please ensure the ID is correct " + "and the customer exists in the database."));
+	@ModelAttribute("owner")
+	public Owner findOwner(@PathVariable(name = "ownerId", required = false) Integer ownerId) {
+		return ownerId == null ? new Owner() : this.owners.findById(ownerId);
 	}
 
-	@GetMapping("/customers/new")
-	public String initCreationForm() {
-		return VIEWS_CUSTOMER_CREATE_OR_UPDATE_FORM;
+	@GetMapping("/owners/new")
+	public String initCreationForm(Map<String, Object> model) {
+		Owner owner = new Owner();
+		model.put("owner", owner);
+		return VIEWS_OWNER_CREATE_OR_UPDATE_FORM;
 	}
 
-	@PostMapping("/customers/new")
-	public String processCreationForm(@Valid Customer customer, BindingResult result,
-			RedirectAttributes redirectAttributes) {
+	@PostMapping("/owners/new")
+	public String processCreationForm(@Valid Owner owner, BindingResult result) {
 		if (result.hasErrors()) {
-			redirectAttributes.addFlashAttribute("error", "There was an error in creating the customer.");
-			return VIEWS_CUSTOMER_CREATE_OR_UPDATE_FORM;
+			return VIEWS_OWNER_CREATE_OR_UPDATE_FORM;
 		}
 
-		this.customers.save(customer);
-		redirectAttributes.addFlashAttribute("message", "New Customer Created");
-		return "redirect:/customers/" + customer.getId();
+		this.owners.save(owner);
+		return "redirect:/owners/" + owner.getId();
 	}
 
-	@GetMapping("/customers/find")
-	public String initFindForm() {
-		return "customers/findCustomers";
+	@GetMapping("/owners/find")
+	public String initFindForm(Map<String, Object> model) {
+		model.put("owner", new Owner());
+		return "owners/findOwners";
 	}
 
-	@GetMapping("/customers")
-	public String processFindForm(@RequestParam(defaultValue = "1") int page, Customer customer, BindingResult result,
+	@GetMapping("/owners")
+	public String processFindForm(@RequestParam(defaultValue = "1") int page, Owner owner, BindingResult result,
 			Model model) {
-		// allow parameterless GET request for /customers to return all records
-		String lastName = customer.getLastName();
-		if (lastName == null) {
-			lastName = ""; // empty string signifies broadest possible search
-		}
-		else {
-			lastName = lastName.strip();
+		// allow parameterless GET request for /owners to return all records
+		if (owner.getLastName() == null) {
+			owner.setLastName(""); // empty string signifies broadest possible search
 		}
 
-		// find customers by last name
-		Page<Customer> customersResults = findPaginatedForCustomersLastName(page, lastName);
-		if (customersResults.isEmpty()) {
-			// no customers found
+		// find owners by last name
+		Page<Owner> ownersResults = findPaginatedForOwnersLastName(page, owner.getLastName());
+		if (ownersResults.isEmpty()) {
+			// no owners found
 			result.rejectValue("lastName", "notFound", "not found");
-			return "customers/findCustomers";
+			return "owners/findOwners";
 		}
 
-		if (customersResults.getTotalElements() == 1) {
-			// 1 customer found
-			customer = customersResults.iterator().next();
-			return "redirect:/customers/" + customer.getId();
+		if (ownersResults.getTotalElements() == 1) {
+			// 1 owner found
+			owner = ownersResults.iterator().next();
+			return "redirect:/owners/" + owner.getId();
 		}
 
-		// multiple customers found
-		return addPaginationModel(page, model, customersResults);
+		// multiple owners found
+		return addPaginationModel(page, model, ownersResults);
 	}
 
-	private String addPaginationModel(int page, Model model, Page<Customer> paginated) {
-		List<Customer> listCustomers = paginated.getContent();
+	private String addPaginationModel(int page, Model model, Page<Owner> paginated) {
+		model.addAttribute("listOwners", paginated);
+		List<Owner> listOwners = paginated.getContent();
 		model.addAttribute("currentPage", page);
 		model.addAttribute("totalPages", paginated.getTotalPages());
 		model.addAttribute("totalItems", paginated.getTotalElements());
-		model.addAttribute("listCustomers", listCustomers);
-		return "customers/customersList";
+		model.addAttribute("listOwners", listOwners);
+		return "owners/ownersList";
 	}
 
-	private Page<Customer> findPaginatedForCustomersLastName(int page, String lastname) {
+	private Page<Owner> findPaginatedForOwnersLastName(int page, String lastname) {
 		int pageSize = 5;
 		Pageable pageable = PageRequest.of(page - 1, pageSize);
-		return customers.findByLastNameStartingWith(lastname, pageable);
+		return owners.findByLastName(lastname, pageable);
 	}
 
-	@GetMapping("/customers/{customerId}/edit")
-	public String initUpdateCustomerForm() {
-		return VIEWS_CUSTOMER_CREATE_OR_UPDATE_FORM;
+	@GetMapping("/owners/{ownerId}/edit")
+	public String initUpdateOwnerForm(@PathVariable("ownerId") int ownerId, Model model) {
+		Owner owner = this.owners.findById(ownerId);
+		model.addAttribute(owner);
+		return VIEWS_OWNER_CREATE_OR_UPDATE_FORM;
 	}
 
-	@PostMapping("/customers/{customerId}/edit")
-	public String processUpdateCustomerForm(@Valid Customer customer, BindingResult result,
-			@PathVariable("customerId") int customerId, RedirectAttributes redirectAttributes) {
+	@PostMapping("/owners/{ownerId}/edit")
+	public String processUpdateOwnerForm(@Valid Owner owner, BindingResult result,
+			@PathVariable("ownerId") int ownerId) {
 		if (result.hasErrors()) {
-			redirectAttributes.addFlashAttribute("error", "There was an error in updating the customer.");
-			return VIEWS_CUSTOMER_CREATE_OR_UPDATE_FORM;
+			return VIEWS_OWNER_CREATE_OR_UPDATE_FORM;
 		}
 
-		if (!Objects.equals(customer.getId(), customerId)) {
-			result.rejectValue("id", "mismatch", "The customer ID in the form does not match the URL.");
-			redirectAttributes.addFlashAttribute("error", "Customer ID mismatch. Please try again.");
-			return "redirect:/customers/{customerId}/edit";
-		}
-
-		customer.setId(customerId);
-		this.customers.save(customer);
-		redirectAttributes.addFlashAttribute("message", "Customer Values Updated");
-		return "redirect:/customers/{customerId}";
+		owner.setId(ownerId);
+		this.owners.save(owner);
+		return "redirect:/owners/{ownerId}";
 	}
 
 	/**
-	 * Custom handler for displaying an customer.
-	 * @param customerId the ID of the customer to display
+	 * Custom handler for displaying an owner.
+	 * @param ownerId the ID of the owner to display
 	 * @return a ModelMap with the model attributes for the view
 	 */
-	@GetMapping("/customers/{customerId}")
-	public ModelAndView showCustomer(@PathVariable("customerId") int customerId) {
-		ModelAndView mav = new ModelAndView("customers/customerDetails");
-		Optional<Customer> optionalCustomer = this.customers.findById(customerId);
-		Customer customer = optionalCustomer.orElseThrow(() -> new IllegalArgumentException(
-				"Customer not found with id: " + customerId + ". Please ensure the ID is correct "));
-		mav.addObject(customer);
+	@GetMapping("/owners/{ownerId}")
+	public ModelAndView showOwner(@PathVariable("ownerId") int ownerId) {
+		ModelAndView mav = new ModelAndView("owners/ownerDetails");
+		Owner owner = this.owners.findById(ownerId);
+		mav.addObject(owner);
 		return mav;
 	}
 

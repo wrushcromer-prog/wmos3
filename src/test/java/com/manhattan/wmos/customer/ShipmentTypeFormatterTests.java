@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.manhattan.wmos.customer;
+package org.springframework.samples.petclinic.owner;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
@@ -28,70 +28,68 @@ import java.util.Locale;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.DisabledInNativeImage;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
- * Test class for {@link ShipmentTypeFormatter}
+ * Test class for {@link PetTypeFormatter}
  *
  * @author Colin But
  */
 @ExtendWith(MockitoExtension.class)
-@DisabledInNativeImage
-class ShipmentTypeFormatterTests {
+class PetTypeFormatterTests {
 
 	@Mock
-	private ShipmentTypeRepository types;
+	private OwnerRepository pets;
 
-	private ShipmentTypeFormatter shipmentTypeFormatter;
+	private PetTypeFormatter petTypeFormatter;
 
 	@BeforeEach
 	void setup() {
-		this.shipmentTypeFormatter = new ShipmentTypeFormatter(types);
+		this.petTypeFormatter = new PetTypeFormatter(pets);
 	}
 
 	@Test
 	void testPrint() {
-		ShipmentType shipmentType = new ShipmentType();
-		shipmentType.setName("Crossdock");
-		String shipmentTypeName = this.shipmentTypeFormatter.print(shipmentType, Locale.ENGLISH);
-		assertThat(shipmentTypeName).isEqualTo("Crossdock");
+		PetType petType = new PetType();
+		petType.setName("Hamster");
+		String petTypeName = this.petTypeFormatter.print(petType, Locale.ENGLISH);
+		assertThat(petTypeName).isEqualTo("Hamster");
 	}
 
 	@Test
 	void shouldParse() throws ParseException {
-		given(types.findShipmentTypes()).willReturn(makeShipmentTypes());
-		ShipmentType shipmentType = shipmentTypeFormatter.parse("Replenishment", Locale.ENGLISH);
-		assertThat(shipmentType.getName()).isEqualTo("Replenishment");
+		given(this.pets.findPetTypes()).willReturn(makePetTypes());
+		PetType petType = petTypeFormatter.parse("Bird", Locale.ENGLISH);
+		assertThat(petType.getName()).isEqualTo("Bird");
 	}
 
 	@Test
-	void shouldThrowParseException() {
-		given(types.findShipmentTypes()).willReturn(makeShipmentTypes());
+	void shouldThrowParseException() throws ParseException {
+		given(this.pets.findPetTypes()).willReturn(makePetTypes());
 		Assertions.assertThrows(ParseException.class, () -> {
-			shipmentTypeFormatter.parse("Fish", Locale.ENGLISH);
+			petTypeFormatter.parse("Fish", Locale.ENGLISH);
 		});
 	}
 
 	/**
-	 * Helper method to produce some sample shipment types just for test purpose
-	 * @return {@link Collection} of {@link ShipmentType}
+	 * Helper method to produce some sample pet types just for test purpose
+	 * @return {@link Collection} of {@link PetType}
 	 */
-	private List<ShipmentType> makeShipmentTypes() {
-		List<ShipmentType> shipmentTypes = new ArrayList<>();
-		shipmentTypes.add(new ShipmentType() {
+	private List<PetType> makePetTypes() {
+		List<PetType> petTypes = new ArrayList<>();
+		petTypes.add(new PetType() {
 			{
-				setName("Inbound");
+				setName("Dog");
 			}
 		});
-		shipmentTypes.add(new ShipmentType() {
+		petTypes.add(new PetType() {
 			{
-				setName("Replenishment");
+				setName("Bird");
 			}
 		});
-		return shipmentTypes;
+		return petTypes;
 	}
 
 }

@@ -4,7 +4,7 @@ WMOS is a lightweight warehouse management application: it tracks ship-to custom
 and outbound shipments, the tasks performed against each shipment (wave release, pick, pack, load),
 and the warehouse operators who work them, along with their certifications.
 
-It is a Spring Boot / Thymeleaf web application built with Maven or Gradle.
+It is a Spring Boot 2.7 / Thymeleaf web application built with Maven or Gradle, running on Java 11.
 
 ## Functional overview
 
@@ -28,7 +28,7 @@ Domain model:
 
 ## Run WMOS locally
 
-Java 17 or later is required for the build, and the application can run with Java 17 or newer.
+Java 11 is required for the build and to run the application.
 
 ```bash
 git clone https://github.com/wrushcromer-prog/wmos3.git
@@ -66,13 +66,13 @@ A similar setup is provided for MySQL and PostgreSQL if a persistent database co
 You can start MySQL or PostgreSQL locally with whatever installer works for your OS or use docker:
 
 ```bash
-docker run -e MYSQL_USER=wmos -e MYSQL_PASSWORD=wmos -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=wmos -p 3306:3306 mysql:9.7
+docker run -e MYSQL_USER=wmos -e MYSQL_PASSWORD=wmos -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=wmos -p 3306:3306 mysql:8.0
 ```
 
 or
 
 ```bash
-docker run -e POSTGRES_USER=wmos -e POSTGRES_PASSWORD=wmos -e POSTGRES_DB=wmos -p 5432:5432 postgres:18.4
+docker run -e POSTGRES_USER=wmos -e POSTGRES_PASSWORD=wmos -e POSTGRES_DB=wmos -p 5432:5432 postgres:14.3
 ```
 
 Further documentation is provided for [MySQL](src/main/resources/db/mysql/wmos_db_setup_mysql.txt)
@@ -92,7 +92,7 @@ docker compose up postgres
 
 ## Test Applications
 
-At development time we recommend you use the test applications set up as `main()` methods in `WmosIntegrationTests` (using the default H2 database and also adding Spring Boot Devtools), `MySqlTestApplication` and `PostgresIntegrationTests`. These are set up so that you can run the apps in your IDE to get fast feedback and also run the same classes as integration tests against the respective database. The MySql integration tests use Testcontainers to start the database in a Docker container, and the Postgres tests use Docker Compose to do the same thing.
+At development time we recommend you use the test application set up as a `main()` method in `WmosIntegrationTests`, which uses the default H2 database and adds Spring Boot Devtools, so you can run the app in your IDE for fast feedback and run the same class as an integration test.
 
 ## Compiling the CSS
 
@@ -104,7 +104,7 @@ There is a `wmos.css` in `src/main/resources/static/resources/css`. It was gener
 
 The following items should be installed in your system:
 
-- Java 17 or newer (full JDK, not a JRE)
+- Java 11 (full JDK, not a JRE)
 - [Git command line tool](https://help.github.com/articles/set-up-git)
 - Your preferred IDE
   - Eclipse with the m2e plugin. Note: when m2e is available, there is a m2 icon in `Help -> About` dialog. If m2e is
@@ -142,7 +142,7 @@ The following items should be installed in your system:
 ## Credits
 
 This application is derived from the [Spring PetClinic](https://github.com/spring-projects/spring-petclinic)
-sample application, re-skinned as a warehouse management system.
+sample application (Spring Boot 2.7 era), re-skinned as a warehouse management system.
 
 ## License
 

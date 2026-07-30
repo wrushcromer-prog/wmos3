@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.manhattan.wmos.operator;
+package org.springframework.samples.petclinic.vet;
 
 import java.util.List;
 
@@ -33,43 +33,47 @@ import org.springframework.web.bind.annotation.ResponseBody;
  * @author Arjen Poutsma
  */
 @Controller
-class OperatorController {
+class VetController {
 
-	private final OperatorRepository operatorRepository;
+	private final VetRepository vetRepository;
 
-	public OperatorController(OperatorRepository operatorRepository) {
-		this.operatorRepository = operatorRepository;
+	public VetController(VetRepository clinicService) {
+		this.vetRepository = clinicService;
 	}
 
-	@GetMapping("/operators.html")
-	public String showOperatorList(@RequestParam(defaultValue = "1") int page, Model model) {
-		Page<Operator> paginated = findPaginated(page);
+	@GetMapping("/vets.html")
+	public String showVetList(@RequestParam(defaultValue = "1") int page, Model model) {
+		// Here we are returning an object of type 'Vets' rather than a collection of Vet
+		// objects so it is simpler for Object-Xml mapping
+		Vets vets = new Vets();
+		Page<Vet> paginated = findPaginated(page);
+		vets.getVetList().addAll(paginated.toList());
 		return addPaginationModel(page, paginated, model);
+
 	}
 
-	private String addPaginationModel(int page, Page<Operator> paginated, Model model) {
-		List<Operator> listOperators = paginated.getContent();
+	private String addPaginationModel(int page, Page<Vet> paginated, Model model) {
+		List<Vet> listVets = paginated.getContent();
 		model.addAttribute("currentPage", page);
 		model.addAttribute("totalPages", paginated.getTotalPages());
 		model.addAttribute("totalItems", paginated.getTotalElements());
-		model.addAttribute("listOperators", listOperators);
-		return "operators/operatorList";
+		model.addAttribute("listVets", listVets);
+		return "vets/vetList";
 	}
 
-	private Page<Operator> findPaginated(int page) {
+	private Page<Vet> findPaginated(int page) {
 		int pageSize = 5;
 		Pageable pageable = PageRequest.of(page - 1, pageSize);
-		return operatorRepository.findAll(pageable);
+		return vetRepository.findAll(pageable);
 	}
 
-	@GetMapping({ "/operators" })
-	public @ResponseBody Operators showResourcesOperatorList() {
-		// Here we are returning an object of type 'Operators' rather than a collection of
-		// Operator
+	@GetMapping({ "/vets" })
+	public @ResponseBody Vets showResourcesVetList() {
+		// Here we are returning an object of type 'Vets' rather than a collection of Vet
 		// objects so it is simpler for JSon/Object mapping
-		Operators operators = new Operators();
-		operators.getOperatorList().addAll(this.operatorRepository.findAll());
-		return operators;
+		Vets vets = new Vets();
+		vets.getVetList().addAll(this.vetRepository.findAll());
+		return vets;
 	}
 
 }

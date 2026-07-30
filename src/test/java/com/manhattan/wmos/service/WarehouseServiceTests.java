@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012-2019 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,38 +14,36 @@
  * limitations under the License.
  */
 
-package com.manhattan.wmos.service;
+package org.springframework.samples.petclinic.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import java.time.LocalDate;
 import java.util.Collection;
-import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase.Replace;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.context.annotation.ComponentScan;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import com.manhattan.wmos.customer.Customer;
-import com.manhattan.wmos.customer.CustomerRepository;
-import com.manhattan.wmos.customer.Shipment;
-import com.manhattan.wmos.customer.ShipmentType;
-import com.manhattan.wmos.customer.ShipmentTypeRepository;
-import com.manhattan.wmos.customer.Task;
-import com.manhattan.wmos.operator.Operator;
-import com.manhattan.wmos.operator.OperatorRepository;
+import org.springframework.samples.petclinic.owner.Owner;
+import org.springframework.samples.petclinic.owner.OwnerRepository;
+import org.springframework.samples.petclinic.owner.Pet;
+import org.springframework.samples.petclinic.owner.PetType;
+import org.springframework.samples.petclinic.owner.Visit;
+import org.springframework.samples.petclinic.vet.Vet;
+import org.springframework.samples.petclinic.vet.VetRepository;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Integration test of the Service and the Repository layer.
  * <p>
- * WarehouseServiceSpringDataJpaTests subclasses benefit from the following services
- * provided by the Spring TestContext Framework:
+ * ClinicServiceSpringDataJpaTests subclasses benefit from the following services provided
+ * by the Spring TestContext Framework:
  * </p>
  * <ul>
  * <li><strong>Spring IoC container caching</strong> which spares us unnecessary set up
@@ -69,248 +67,160 @@ import org.springframework.transaction.annotation.Transactional;
  * @author Michael Isvy
  * @author Dave Syer
  */
-@DataJpaTest
+@DataJpaTest(includeFilters = @ComponentScan.Filter(Service.class))
 // Ensure that if the mysql profile is active we connect to the real database:
 @AutoConfigureTestDatabase(replace = Replace.NONE)
 // @TestPropertySource("/application-postgres.properties")
-class WarehouseServiceTests {
+class ClinicServiceTests {
 
 	@Autowired
-	protected CustomerRepository customers;
+	protected OwnerRepository owners;
 
 	@Autowired
-	protected ShipmentTypeRepository types;
+	protected VetRepository vets;
 
-	@Autowired
-	protected OperatorRepository operators;
-
-	private final Pageable pageable = Pageable.unpaged();
+	Pageable pageable;
 
 	@Test
-	void shouldFindCustomersByLastName() {
-		Page<Customer> customers = this.customers.findByLastNameStartingWith("Davis", pageable);
-		assertThat(customers).hasSize(2);
+	void shouldFindOwnersByLastName() {
+		Page<Owner> owners = this.owners.findByLastName("Davis", pageable);
+		assertThat(owners).hasSize(2);
 
-		customers = this.customers.findByLastNameStartingWith("Daviss", pageable);
-		assertThat(customers).isEmpty();
+		owners = this.owners.findByLastName("Daviss", pageable);
+		assertThat(owners).isEmpty();
 	}
 
 	@Test
-	void shouldFindSingleCustomerWithShipment() {
-		Optional<Customer> optionalCustomer = this.customers.findById(1);
-		assertThat(optionalCustomer).isPresent();
-		Customer customer = optionalCustomer.get();
-		assertThat(customer.getLastName()).startsWith("Franklin");
-		assertThat(customer.getShipments()).hasSize(1);
-		assertThat(customer.getShipments().get(0).getType()).isNotNull();
-		assertThat(customer.getShipments().get(0).getType().getName()).isEqualTo("outbound");
+	void shouldFindSingleOwnerWithPet() {
+		Owner owner = this.owners.findById(1);
+		assertThat(owner.getLastName()).startsWith("Franklin");
+		assertThat(owner.getPets()).hasSize(1);
+		assertThat(owner.getPets().get(0).getType()).isNotNull();
+		assertThat(owner.getPets().get(0).getType().getName()).isEqualTo("cat");
 	}
 
 	@Test
 	@Transactional
-	void shouldInsertCustomer() {
-		Page<Customer> customers = this.customers.findByLastNameStartingWith("Schultz", pageable);
-		int found = (int) customers.getTotalElements();
+	void shouldInsertOwner() {
+		Page<Owner> owners = this.owners.findByLastName("Schultz", pageable);
+		int found = (int) owners.getTotalElements();
 
-		Customer customer = new Customer();
-		customer.setFirstName("Sam");
-		customer.setLastName("Schultz");
-		customer.setAddress("4, Evans Street");
-		customer.setCity("Wollongong");
-		customer.setTelephone("4444444444");
-		this.customers.save(customer);
-		assertThat(customer.getId()).isNotZero();
+		Owner owner = new Owner();
+		owner.setFirstName("Sam");
+		owner.setLastName("Schultz");
+		owner.setAddress("4, Evans Street");
+		owner.setCity("Wollongong");
+		owner.setTelephone("4444444444");
+		this.owners.save(owner);
+		assertThat(owner.getId().longValue()).isNotEqualTo(0);
 
-		customers = this.customers.findByLastNameStartingWith("Schultz", pageable);
-		assertThat(customers.getTotalElements()).isEqualTo(found + 1);
+		owners = this.owners.findByLastName("Schultz", pageable);
+		assertThat(owners.getTotalElements()).isEqualTo(found + 1);
 	}
 
 	@Test
 	@Transactional
-	void shouldUpdateCustomer() {
-		Optional<Customer> optionalCustomer = this.customers.findById(1);
-		assertThat(optionalCustomer).isPresent();
-		Customer customer = optionalCustomer.get();
-		String oldLastName = customer.getLastName();
+	void shouldUpdateOwner() {
+		Owner owner = this.owners.findById(1);
+		String oldLastName = owner.getLastName();
 		String newLastName = oldLastName + "X";
 
-		customer.setLastName(newLastName);
-		this.customers.save(customer);
+		owner.setLastName(newLastName);
+		this.owners.save(owner);
 
 		// retrieving new name from database
-		optionalCustomer = this.customers.findById(1);
-		assertThat(optionalCustomer).isPresent();
-		customer = optionalCustomer.get();
-		assertThat(customer.getLastName()).isEqualTo(newLastName);
+		owner = this.owners.findById(1);
+		assertThat(owner.getLastName()).isEqualTo(newLastName);
 	}
 
 	@Test
-	void shouldFindAllShipmentTypes() {
-		Collection<ShipmentType> shipmentTypes = this.types.findShipmentTypes();
+	void shouldFindAllPetTypes() {
+		Collection<PetType> petTypes = this.owners.findPetTypes();
 
-		ShipmentType shipmentType1 = EntityUtils.getById(shipmentTypes, ShipmentType.class, 1);
-		assertThat(shipmentType1.getName()).isEqualTo("outbound");
-		ShipmentType shipmentType4 = EntityUtils.getById(shipmentTypes, ShipmentType.class, 4);
-		assertThat(shipmentType4.getName()).isEqualTo("transfer");
+		PetType petType1 = EntityUtils.getById(petTypes, PetType.class, 1);
+		assertThat(petType1.getName()).isEqualTo("cat");
+		PetType petType4 = EntityUtils.getById(petTypes, PetType.class, 4);
+		assertThat(petType4.getName()).isEqualTo("snake");
 	}
 
 	@Test
 	@Transactional
-	void shouldInsertShipmentIntoDatabaseAndGenerateId() {
-		Optional<Customer> optionalCustomer = this.customers.findById(6);
-		assertThat(optionalCustomer).isPresent();
-		Customer customer6 = optionalCustomer.get();
+	void shouldInsertPetIntoDatabaseAndGenerateId() {
+		Owner owner6 = this.owners.findById(6);
+		int found = owner6.getPets().size();
 
-		int found = customer6.getShipments().size();
+		Pet pet = new Pet();
+		pet.setName("bowser");
+		Collection<PetType> types = this.owners.findPetTypes();
+		pet.setType(EntityUtils.getById(types, PetType.class, 2));
+		pet.setBirthDate(LocalDate.now());
+		owner6.addPet(pet);
+		assertThat(owner6.getPets().size()).isEqualTo(found + 1);
 
-		Shipment shipment = new Shipment();
-		shipment.setName("so-8001");
-		Collection<ShipmentType> types = this.types.findShipmentTypes();
-		shipment.setType(EntityUtils.getById(types, ShipmentType.class, 2));
-		shipment.setShipDate(LocalDate.now());
-		customer6.addShipment(shipment);
-		assertThat(customer6.getShipments()).hasSize(found + 1);
+		this.owners.save(owner6);
 
-		this.customers.save(customer6);
-
-		optionalCustomer = this.customers.findById(6);
-		assertThat(optionalCustomer).isPresent();
-		customer6 = optionalCustomer.get();
-		assertThat(customer6.getShipments()).hasSize(found + 1);
+		owner6 = this.owners.findById(6);
+		assertThat(owner6.getPets().size()).isEqualTo(found + 1);
 		// checks that id has been generated
-		shipment = customer6.getShipment("so-8001");
-		assertThat(shipment.getId()).isNotNull();
+		pet = owner6.getPet("bowser");
+		assertThat(pet.getId()).isNotNull();
 	}
 
 	@Test
 	@Transactional
-	void shouldUpdateShipmentName() {
-		Optional<Customer> optionalCustomer = this.customers.findById(6);
-		assertThat(optionalCustomer).isPresent();
-		Customer customer6 = optionalCustomer.get();
-
-		Shipment shipment7 = customer6.getShipment(7);
-		String oldName = shipment7.getName();
+	void shouldUpdatePetName() throws Exception {
+		Owner owner6 = this.owners.findById(6);
+		Pet pet7 = owner6.getPet(7);
+		String oldName = pet7.getName();
 
 		String newName = oldName + "X";
-		shipment7.setName(newName);
-		this.customers.save(customer6);
+		pet7.setName(newName);
+		this.owners.save(owner6);
 
-		optionalCustomer = this.customers.findById(6);
-		assertThat(optionalCustomer).isPresent();
-		customer6 = optionalCustomer.get();
-		shipment7 = customer6.getShipment(7);
-		assertThat(shipment7.getName()).isEqualTo(newName);
+		owner6 = this.owners.findById(6);
+		pet7 = owner6.getPet(7);
+		assertThat(pet7.getName()).isEqualTo(newName);
 	}
 
 	@Test
-	void shouldFindOperators() {
-		Collection<Operator> operators = this.operators.findAll();
+	void shouldFindVets() {
+		Collection<Vet> vets = this.vets.findAll();
 
-		Operator operator = EntityUtils.getById(operators, Operator.class, 3);
-		assertThat(operator.getLastName()).isEqualTo("Douglas");
-		assertThat(operator.getNrOfSkills()).isEqualTo(2);
-		assertThat(operator.getSkills().get(0).getName()).isEqualTo("cycle count");
-		assertThat(operator.getSkills().get(1).getName()).isEqualTo("hazmat");
-	}
-
-	@Test
-	@Transactional
-	void shouldAddNewTaskForShipment() {
-		Optional<Customer> optionalCustomer = this.customers.findById(6);
-		assertThat(optionalCustomer).isPresent();
-		Customer customer6 = optionalCustomer.get();
-
-		Shipment shipment7 = customer6.getShipment(7);
-		int found = shipment7.getTasks().size();
-		Task task = new Task();
-		task.setDescription("test");
-
-		customer6.addTask(shipment7.getId(), task);
-		this.customers.save(customer6);
-
-		assertThat(shipment7.getTasks()) //
-			.hasSize(found + 1) //
-			.allMatch(value -> value.getId() != null);
-	}
-
-	@Test
-	void shouldFindTasksByShipmentId() {
-		Optional<Customer> optionalCustomer = this.customers.findById(6);
-		assertThat(optionalCustomer).isPresent();
-		Customer customer6 = optionalCustomer.get();
-
-		Shipment shipment7 = customer6.getShipment(7);
-		Collection<Task> tasks = shipment7.getTasks();
-
-		assertThat(tasks) //
-			.hasSize(2) //
-			.element(0)
-			.extracting(Task::getDate)
-			.isNotNull();
+		Vet vet = EntityUtils.getById(vets, Vet.class, 3);
+		assertThat(vet.getLastName()).isEqualTo("Douglas");
+		assertThat(vet.getNrOfSpecialties()).isEqualTo(2);
+		assertThat(vet.getSpecialties().get(0).getName()).isEqualTo("dentistry");
+		assertThat(vet.getSpecialties().get(1).getName()).isEqualTo("surgery");
 	}
 
 	@Test
 	@Transactional
-	void shouldFailToInsertDuplicateShipmentNameForSameCustomer() {
-		Optional<Customer> optionalCustomer = this.customers.findById(1);
-		assertThat(optionalCustomer).isPresent();
-		Customer customer = optionalCustomer.get();
+	void shouldAddNewVisitForPet() {
+		Owner owner6 = this.owners.findById(6);
+		Pet pet7 = owner6.getPet(7);
+		int found = pet7.getVisits().size();
+		Visit visit = new Visit();
+		visit.setDescription("test");
 
-		Shipment shipment1 = new Shipment();
-		shipment1.setName("DuplicateShipmentName");
-		Collection<ShipmentType> types = this.types.findShipmentTypes();
-		shipment1.setType(EntityUtils.getById(types, ShipmentType.class, 1));
-		shipment1.setShipDate(LocalDate.now());
-		customer.addShipment(shipment1);
-		this.customers.saveAndFlush(customer);
+		owner6.addVisit(pet7.getId(), visit);
+		this.owners.save(owner6);
 
-		Shipment shipment2 = new Shipment();
-		shipment2.setName("duplicateshipmentname"); // Case-insensitive duplicate name
-		shipment2.setType(EntityUtils.getById(types, ShipmentType.class, 1));
-		shipment2.setShipDate(LocalDate.now());
-		customer.addShipment(shipment2);
+		owner6 = this.owners.findById(6);
 
-		assertThrows(DataIntegrityViolationException.class, () -> {
-			this.customers.saveAndFlush(customer);
-		});
+		assertThat(pet7.getVisits()) //
+				.hasSize(found + 1) //
+				.allMatch(value -> value.getId() != null);
 	}
 
 	@Test
-	@Transactional
-	void shouldAllowSameShipmentNameForDifferentCustomers() {
-		Collection<ShipmentType> types = this.types.findShipmentTypes();
-		ShipmentType outboundType = EntityUtils.getById(types, ShipmentType.class, 1);
+	void shouldFindVisitsByPetId() throws Exception {
+		Owner owner6 = this.owners.findById(6);
+		Pet pet7 = owner6.getPet(7);
+		Collection<Visit> visits = pet7.getVisits();
 
-		Optional<Customer> customer1Opt = this.customers.findById(1);
-		assertThat(customer1Opt).isPresent();
-		Customer customer1 = customer1Opt.get();
-
-		Shipment shipment1 = new Shipment();
-		shipment1.setName("SameShipmentName");
-		shipment1.setType(outboundType);
-		shipment1.setShipDate(LocalDate.now());
-		customer1.addShipment(shipment1);
-		this.customers.saveAndFlush(customer1);
-
-		Optional<Customer> customer2Opt = this.customers.findById(2);
-		assertThat(customer2Opt).isPresent();
-		Customer customer2 = customer2Opt.get();
-
-		Shipment shipment2 = new Shipment();
-		shipment2.setName("sameshipmentname"); // Case-insensitive duplicate name, but for
-												// a
-		// different customer
-		shipment2.setType(outboundType);
-		shipment2.setShipDate(LocalDate.now());
-		customer2.addShipment(shipment2);
-
-		// Saving for different customer should succeed
-		this.customers.saveAndFlush(customer2);
-
-		// Verify both exist
-		assertThat(customer1.getShipment("SameShipmentName")).isNotNull();
-		assertThat(customer2.getShipment("sameshipmentname")).isNotNull();
+		assertThat(visits) //
+				.hasSize(2) //
+				.element(0).extracting(Visit::getDate).isNotNull();
 	}
 
 }
