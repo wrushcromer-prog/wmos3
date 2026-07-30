@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'customers')}">
+
+<body>
+
+  <h2>
+    <th:block th:if="${task['new']}" th:text="#{new}">New </th:block>
+    Task
+  </h2>
+
+  <b th:text="#{shipment}">Shipment</b>
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th th:text="#{shipmentNumber}">Shipment #</th>
+        <th th:text="#{shipDate}">Ship Date</th>
+        <th th:text="#{type}">Type</th>
+        <th th:text="#{customer}">Customer</th>
+      </tr>
+    </thead>
+    <tr>
+      <td th:text="${shipment.name}"></td>
+      <td th:text="${#temporals.format(shipment.shipDate, 'yyyy-MM-dd')}"></td>
+      <td th:text="${shipment.type}"></td>
+      <td th:text="${customer?.firstName + ' ' + customer?.lastName}"></td>
+    </tr>
+  </table>
+
+  <form th:object="${task}" class="form-horizontal" method="post">
+    <div class="form-group has-feedback">
+      <input th:replace="~{fragments/inputField :: input ('Date', 'date', 'date')}" />
+      <input th:replace="~{fragments/inputField :: input ('Description', 'description', 'text')}" />
+    </div>
+
+    <div class="form-group">
+      <div class="col-sm-offset-2 col-sm-10">
+        <input type="hidden" name="shipmentId" th:value="${shipment.id}" />
+        <button class="btn btn-primary" type="submit" th:text="#{addTask}">Add Task</button>
+      </div>
+    </div>
+  </form>
+
+  <br />
+  <b th:text="#{previousTasks}">Previous Tasks</b>
+  <table class="table table-striped">
+    <tr>
+      <th th:text="#{date}">Date</th>
+      <th th:text="#{description}">Description</th>
+    </tr>
+    <tr th:if="${!task['new']}" th:each="task : ${shipment.tasks}">
+      <td th:text="${#temporals.format(task.date, 'yyyy-MM-dd')}"></td>
+      <td th:text=" ${task.description}"></td>
+    </tr>
+  </table>
+
+</body>
+
+</html>

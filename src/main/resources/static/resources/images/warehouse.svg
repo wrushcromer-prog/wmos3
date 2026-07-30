@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" width="900" height="320" role="img"
+     aria-label="Warehouse floor with racking, pallets and a forklift">
+  <rect width="900" height="320" fill="#f1f1f1"/>
+
+  <!-- back wall / dock doors -->
+  <rect x="0" y="0" width="900" height="230" fill="#eaeef2"/>
+  <g fill="#dfe5ea" stroke="#c9d3da" stroke-width="2">
+    <rect x="60" y="60" width="90" height="120" rx="3"/>
+    <rect x="760" y="60" width="90" height="120" rx="3"/>
+  </g>
+  <g stroke="#c9d3da" stroke-width="2">
+    <path d="M60 90h90M60 120h90M60 150h90M760 90h90M760 120h90M760 150h90"/>
+  </g>
+
+  <!-- racking -->
+  <g stroke="#1b2a3a" stroke-width="6" fill="none">
+    <path d="M210 40v190M340 40v190M470 40v190M210 100h260M210 160h260M210 220h260"/>
+    <path d="M540 70v160M640 70v160M540 130h100M540 190h100"/>
+  </g>
+
+  <!-- pallets on racks -->
+  <g fill="#f0a500">
+    <rect x="220" y="70" width="50" height="26" rx="2"/>
+    <rect x="290" y="72" width="42" height="24" rx="2"/>
+    <rect x="360" y="66" width="60" height="30" rx="2"/>
+    <rect x="220" y="132" width="42" height="24" rx="2"/>
+    <rect x="352" y="128" width="70" height="28" rx="2"/>
+    <rect x="556" y="100" width="60" height="26" rx="2"/>
+    <rect x="556" y="160" width="44" height="26" rx="2"/>
+  </g>
+  <g fill="#c98a06">
+    <rect x="290" y="188" width="60" height="30" rx="2"/>
+    <rect x="380" y="192" width="40" height="26" rx="2"/>
+  </g>
+
+  <!-- floor -->
+  <rect x="0" y="230" width="900" height="90" fill="#d8dee3"/>
+  <g stroke="#ffffff" stroke-width="4" stroke-dasharray="26 18">
+    <path d="M0 262h900"/>
+  </g>
+
+  <!-- forklift -->
+  <g>
+    <rect x="690" y="196" width="70" height="46" rx="4" fill="#1b2a3a"/>
+    <rect x="700" y="176" width="40" height="24" rx="3" fill="#2f4459"/>
+    <rect x="762" y="150" width="7" height="92" fill="#1b2a3a"/>
+    <rect x="769" y="228" width="46" height="8" fill="#1b2a3a"/>
+    <rect x="772" y="196" width="44" height="30" rx="2" fill="#f0a500"/>
+    <circle cx="706" cy="248" r="14" fill="#34302d"/>
+    <circle cx="750" cy="248" r="11" fill="#34302d"/>
+  </g>
+
+  <!-- staged pallets on floor -->
+  <g fill="#f0a500">
+    <rect x="120" y="212" width="64" height="30" rx="2"/>
+    <rect x="130" y="184" width="44" height="26" rx="2"/>
+  </g>
+</svg>

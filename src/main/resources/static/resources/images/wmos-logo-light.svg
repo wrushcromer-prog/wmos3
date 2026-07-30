@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="229" height="46" viewBox="0 0 229 46" role="img" aria-label="WMOS">
+  <g fill="none" stroke="#f0a500" stroke-width="2.5">
+    <rect x="4" y="10" width="30" height="26" rx="2"/>
+    <path d="M4 20h30M19 20v16"/>
+  </g>
+  <text x="44" y="27" font-family="Montserrat, Helvetica, Arial, sans-serif" font-size="21" font-weight="700"
+        letter-spacing="2" fill="#ffffff">WMOS</text>
+  <text x="44" y="40" font-family="Helvetica, Arial, sans-serif" font-size="9" letter-spacing="1.4" fill="#f0a500">
+    WAREHOUSE MANAGEMENT
+  </text>
+</svg>

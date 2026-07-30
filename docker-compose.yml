@@ -6,9 +6,9 @@ services:
     environment:
       - MYSQL_ROOT_PASSWORD=
       - MYSQL_ALLOW_EMPTY_PASSWORD=true
-      - MYSQL_USER=petclinic
-      - MYSQL_PASSWORD=petclinic
-      - MYSQL_DATABASE=petclinic
+      - MYSQL_USER=wmos
+      - MYSQL_PASSWORD=wmos
+      - MYSQL_DATABASE=wmos
     volumes:
       - "./conf.d:/etc/mysql/conf.d:ro"
   postgres:
@@ -16,6 +16,6 @@ services:
     ports:
       - "5432:5432"
     environment:
-      - POSTGRES_PASSWORD=petclinic
-      - POSTGRES_USER=petclinic
-      - POSTGRES_DB=petclinic
+      - POSTGRES_PASSWORD=wmos
+      - POSTGRES_USER=wmos
+      - POSTGRES_DB=wmos
