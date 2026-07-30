@@ -1,0 +1,214 @@
+/*
+ * Copyright 2016 the original author or authors.
+ *
+ * You may obtain a copy of the License at
+ *
+ *      https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+ @import "bootstrap";
+
+$icon-font-path:    "../../webjars/bootstrap/fonts/";
+
+$wms-accent:      #f0a500;
+$wms-accent-dark: #c98a06;
+$wms-navy:        #1b2a3a;
+$wms-grey:        #5b6b7b;
+$wms-light-grey:  #f1f1f1;
+
+$body-bg:                           $wms-light-grey;
+$text-color:                        $wms-navy;
+$link-color:                        $wms-accent-dark;
+$link-hover-color:                  $wms-accent-dark;
+
+$navbar-default-link-color:         $wms-light-grey;
+$navbar-default-link-active-color:  $wms-light-grey;
+$navbar-default-link-hover-color:   $wms-light-grey;
+$navbar-default-link-hover-bg:      $wms-accent;
+$navbar-default-toggle-icon-bar-bg: $wms-light-grey;
+$navbar-default-toggle-hover-bg:    transparent;
+$navbar-default-link-active-bg:     $wms-accent;
+
+$border-radius-base:             0;
+$border-radius-large:            0;
+$border-radius-small:            0;
+
+$nav-tabs-active-link-hover-color:        $wms-light-grey;
+$nav-tabs-active-link-hover-bg:           $wms-navy;
+$nav-tabs-active-link-hover-border-color: $wms-navy;
+$nav-tabs-border-color:                   $wms-navy;
+
+$pagination-active-bg:                    $wms-navy;
+$pagination-active-border:                $wms-accent;
+$table-border-color:                      $wms-navy;
+
+.table > thead > tr > th {
+  background-color: lighten($wms-navy, 3%);
+  color: $wms-light-grey;
+}
+
+.table-filter {
+  background-color: $wms-navy;
+  padding: 9px 12px;
+}
+
+.nav > li > a {
+  color: $wms-grey;
+}
+
+.btn-primary {
+  margin-top: 12px;
+  border-width: 2px;
+  transition: border 0.15s;
+  color: $wms-light-grey;
+  background: $wms-navy;
+  border-color: $wms-accent;
+  -webkit-transition: border 0.15s;
+  -moz-transition: border 0.15s;
+  -o-transition: border 0.15s;
+  -ms-transition: border 0.15s;
+
+  &:hover,
+  &:focus,
+  &:active,
+  &.active,
+  .open .dropdown-toggle {
+    background-color: $wms-navy;
+    border-color: $wms-navy;
+  }
+}
+
+
+.container .text-muted {
+  margin: 20px 0;
+}
+
+code {
+  font-size: 80%;
+}
+
+.xd-container {
+  margin-top: 40px;
+  margin-bottom: 100px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+h1 {
+  margin-bottom: 15px
+}
+
+.index-page--subtitle {
+  font-size: 16px;
+  line-height: 24px;
+  margin: 0 0 30px;
+}
+
+.form-horizontal button.btn-inverse {
+  margin-left: 32px;
+}
+
+#job-params-modal .modal-dialog {
+  width: 90%;
+  margin-left:auto;
+  margin-right:auto;
+}
+
+[ng-cloak].splash {
+  display: block !important;
+}
+[ng-cloak] {
+  display: none;
+}
+
+.splash {
+  background: $wms-accent;
+  color: $wms-navy;
+  display: none;
+}
+
+.error-page {
+  margin-top: 100px;
+  text-align: center;
+}
+
+.error-page .error-title {
+  font-size: 24px;
+  line-height: 24px;
+  margin: 30px 0 0;
+}
+
+table td {
+  vertical-align: middle;
+}
+
+table td .progress {
+  margin-bottom: 0;
+}
+
+table td.action-column {
+  width: 1px;
+}
+
+.help-block {
+  color: lighten($text-color, 50%); // lighten the text some for contrast
+}
+
+.xd-containers {
+  font-size: 15px;
+}
+
+.cluster-view > table td {
+  vertical-align: top;
+}
+
+.cluster-view .label, .cluster-view .column-block {
+  display: block;
+}
+
+.cluster-view .input-group-addon {
+  width: 0%;
+}
+
+.cluster-view {
+  margin-bottom: 0;
+}
+
+.container-details-table th {
+  background-color: lighten($wms-navy, 3%);
+  color: $wms-light-grey;
+}
+
+.status-help-content-table td {
+  color: $wms-navy;
+}
+
+.logo {
+  width: 200px;
+}
+
+.myspinner {
+  animation-name: spinner;
+  animation-duration: 2s;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+
+  -webkit-transform-origin: 49% 50%;
+  -webkit-animation-name: spinner;
+  -webkit-animation-duration: 2s;
+  -webkit-animation-iteration-count: infinite;
+  -webkit-animation-timing-function: linear;
+}
+
+hr {
+  border-top: 1px dotted $wms-navy;
+}
+
+@import "typography.scss";
+@import "header.scss";
+@import "responsive.scss";

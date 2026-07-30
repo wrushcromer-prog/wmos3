@@ -11,7 +11,7 @@ plugins {
 
 gradle.startParameter.excludedTaskNames += [ "checkFormatAot", "checkFormatAotTest" ]
 
-group = 'org.springframework.samples'
+group = 'com.manhattan'
 version = '4.0.0-SNAPSHOT'
 
 java {
