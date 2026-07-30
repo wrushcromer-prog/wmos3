@@ -61,7 +61,7 @@ class CrashControllerIntegrationTests {
 	@Test
 	void triggerExceptionJson() {
 		ResponseEntity<Map<String, Object>> resp = rest.exchange(
-				RequestEntity.get("http://localhost:" + port + "/oups").build(),
+				RequestEntity.get("http://localhost:" + port + "/system/diagnostic-check").build(),
 				new ParameterizedTypeReference<Map<String, Object>>() {
 				});
 		assertThat(resp).isNotNull();
@@ -71,15 +71,15 @@ class CrashControllerIntegrationTests {
 		assertThat(resp.getBody()).containsKey("error");
 		assertThat(resp.getBody()).containsEntry("message",
 				"Expected: controller used to showcase what happens when an exception is thrown");
-		assertThat(resp.getBody()).containsEntry("path", "/oups");
+		assertThat(resp.getBody()).containsEntry("path", "/system/diagnostic-check");
 	}
 
 	@Test
 	void triggerExceptionHtml() {
 		HttpHeaders headers = new HttpHeaders();
 		headers.setAccept(List.of(MediaType.TEXT_HTML));
-		ResponseEntity<String> resp = rest.exchange("http://localhost:" + port + "/oups", HttpMethod.GET,
-				new HttpEntity<>(headers), String.class);
+		ResponseEntity<String> resp = rest.exchange("http://localhost:" + port + "/system/diagnostic-check",
+				HttpMethod.GET, new HttpEntity<>(headers), String.class);
 		assertThat(resp).isNotNull();
 		assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
 		assertThat(resp.getBody()).isNotNull();
